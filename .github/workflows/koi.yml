@@ -23,11 +23,11 @@ jobs:
       - name: Draw the pond under the koi
         run: |
           pip install --quiet pillow
-          python .github/scripts/pond.py koi/koi.gif
+          python .github/scripts/pond.py koi/koi.gif koi/pond.gif
       - name: Commit the koi if it changed
         shell: bash
         run: |
-          git add koi/koi.gif
+          git add koi/koi.gif koi/pond.gif
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
