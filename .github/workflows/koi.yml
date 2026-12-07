@@ -23,7 +23,7 @@ jobs:
       - name: Draw the pond under the koi
         run: |
           pip install --quiet pillow
-          python .github/scripts/pond.py koi/koi.gif koi/pond.gif
+          python .github/scripts/pond.py koi/koi.gif koi/pond.gif 768
       - name: Commit the koi if it changed
         shell: bash
         run: |

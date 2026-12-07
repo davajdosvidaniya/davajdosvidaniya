@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="koi/pond.gif" width="256" alt="My koi" />
+  <img src="koi/pond.gif" width="100%" alt="My koi" />
 </p>
 
 <!--

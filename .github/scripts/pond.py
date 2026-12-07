@@ -1,6 +1,9 @@
 """Draw a pixel-art pond (water, sand, swaying seaweed) under git-koi's transparent GIF.
 
-Usage: python3 pond.py koi/koi.gif [out.gif]   (default: overwrite input)
+Usage: python3 pond.py koi/koi.gif [out.gif] [width]
+  out.gif  default: overwrite input
+  width    pond width in native pixels (for example 768): a wide banner at
+           native scale with the koi in the middle. Default: same square as the koi.
 """
 import math
 import random
@@ -10,6 +13,7 @@ from PIL import Image, ImageSequence
 
 SRC = sys.argv[1]
 DST = sys.argv[2] if len(sys.argv) > 2 else SRC
+WIDE = int(sys.argv[3]) if len(sys.argv) > 3 else None
 
 src = Image.open(SRC)
 W, H = src.size
@@ -22,6 +26,11 @@ N = len(frames)
 # Work in native pixels, scale up with nearest so it stays pixel-art.
 SCALE = 2 if W >= 512 else 1
 w, h = W // SCALE, H // SCALE
+OUT = SCALE
+if WIDE:
+    # Banner: drop the export scale so the file stays light; the README stretches it.
+    frames = [f.resize((w, h), Image.NEAREST) for f in frames]
+    w, OUT = max(WIDE, w), 1
 rng = random.Random(7)  # fixed seed: same pond every night
 
 
@@ -55,7 +64,8 @@ for _ in range(14):  # pebbles
 
 # Seaweed clusters near the edges, keep the middle clear for the koi.
 strands = []
-for cx in [10, 22, 34, w - 36, w - 22, w - 12, int(w * 0.30), int(w * 0.72)]:
+for cx in ([10, 22, 34, w - 36, w - 22, w - 12, int(w * 0.30), int(w * 0.72)]
+           if not WIDE else range(8, w - 4, 24)):
     for _ in range(rng.randint(1, 3)):
         x = cx + rng.randint(-5, 5)
         strands.append(dict(
@@ -78,17 +88,17 @@ def pond(i):
             for dx in (0, 1) if u < 0.8 else (0,):
                 if 0 <= x + dx < w and 0 <= y < h:
                     p[x + dx, y] = s["color"] if (k // 6) % 2 else lerp(s["color"], (0, 0, 0), 0.2)
-    return img.resize((W, H), Image.NEAREST).convert("RGBA")
+    return img.resize((w * OUT, h * OUT), Image.NEAREST).convert("RGBA")
 
 
 out = []
 for i, f in enumerate(frames):
     bg = pond(i)
-    bg.alpha_composite(f)
+    bg.alpha_composite(f, dest=((w * OUT - f.width) // 2, 0))
     out.append(bg.convert("RGB"))
 
 pal = out[0].quantize(colors=255, method=Image.Quantize.MEDIANCUT)
 out = [f.quantize(palette=pal, dither=Image.Dither.NONE) for f in out]
 out[0].save(DST, save_all=True, append_images=out[1:], duration=durations,
             loop=0, optimize=True, disposal=1)
-print(f"{DST}: {W}x{H}, {N} frames")
+print(f"{DST}: {w * OUT}x{h * OUT}, {N} frames")
